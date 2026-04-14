@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scroll Progress Navigation Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    /* Smooth scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* Navigation states */
+    .nav-transparent {
+      background: transparent;
+      backdrop-filter: none;
+    }
+    
+    .nav-solid {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0066FF, #00A3A3);
+      z-index: 100;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    
+    /* Section indicators */
+    .section-indicator {
+      position: fixed;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .indicator-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 102, 255, 0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .indicator-dot.active {
+      background: #0066FF;
+      transform: scale(1.3);
+    }
+    
+    .indicator-dot:hover {
+      background: rgba(0, 102, 255, 0.5);
+    }
+    
+    /* Hero gradient animation */
+    .hero-gradient {
+      background: linear-gradient(180deg, #E8F4FC 0%, #FFFFFF 100%);
+    }
+    
+    /* Card hover effect */
+    .feature-card {
+      transition: all 0.3s ease;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 102, 255, 0.15);
+    }
+    
+    /* Text reveal animation */
+    .reveal-text {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    
+    /* Counter animation */
+    .counter {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-white">
+  <!-- Progress Bar -->
+  <div class="progress-bar" id="progressBar"></div>
+  
+  <!-- Section Indicators (Right side dots) -->
+  <div class="section-indicator">
+    <div class="indicator-dot active" data-section="hero" title="Hero"></div>
+    <div class="indicator-dot" data-section="features" title="Features"></div>
+    <div class="indicator-dot" data-section="stats" title="Statistics"></div>
+    <div class="indicator-dot" data-section="process" title="Process"></div>
+    <div class="indicator-dot" data-section="contact" title="Contact"></div>
+  </div>
+  
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-transparent transition-all duration-500">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+        <!-- Logo -->
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-400 rounded-lg flex items-center justify-center">
+            <span class="text-white font-bold text-sm">H</span>
+          </div>
+          <span class="font-semibold text-gray-900 nav-logo-text transition-colors duration-300">GreenH2</span>
+        </div>
+        
+        <!-- Navigation Links -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#features" class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors nav-link">Technology</a>
+          <a href="#stats" class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors nav-link">Advantage</a>
+          <a href="#process" class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors nav-link">Process</a>
+          <a href="#contact" class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors nav-link">Team</a>
+        </div>
+        
+        <!-- CTA Button -->
+        <button class="px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-full hover:bg-blue-700 transition-all hover:scale-105">
+          Request a Report
+        </button>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- Hero Section -->
+  <section id="hero" class="hero-gradient min-h-screen flex items-center justify-center relative overflow-hidden">
+    <!-- Background decoration -->
+    <div class="absolute top-20 right-20 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-50"></div>
+    <div class="absolute bottom-20 left-20 w-72 h-72 bg-teal-100 rounded-full blur-3xl opacity-50"></div>
+    
+    <div class="max-w-5xl mx-auto px-6 text-center relative z-10">
+      <div class="reveal-text">
+        <p class="text-blue-600 font-medium text-lg mb-4 tracking-wide uppercase">Clean Energy Technology</p>
+        <h1 class="text-6xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+          To abate <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500">20%</span> of<br/>global CO₂ emissions
+        </h1>
+        <p class="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
+          Making green hydrogen economically viable through our patented, platinum-free catalyst technology.
+        </p>
+        <div class="flex gap-4 justify-center">
+          <button class="px-8 py-4 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 transition-all hover:scale-105 shadow-lg shadow-blue-200">
+            Work With Us
+          </button>
+          <button class="px-8 py-4 bg-white text-gray-700 font-semibold rounded-full hover:bg-gray-50 transition-all border border-gray-200">
+            Learn More
+          </button>
+        </div>
+      </div>
+      
+      <!-- Scroll indicator -->
+      <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+        </svg>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Features Section -->
+  <section id="features" class="py-24 bg-white">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16 reveal-text">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">What is Green Hydrogen?</h2>
+        <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+          Zero-carbon molecule made by splitting water using renewable electricity in an electrolyser.
+        </p>
+      </div>
+      
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="feature-card bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl border border-gray-100 reveal-text">
+          <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+            <span class="text-2xl">🏭</span>
+          </div>
+          <h3 class="font-semibold text-gray-900 mb-2">Green Steel</h3>
+          <p class="text-sm text-gray-600">Replaces coal in steel production, eliminating carbon emissions.</p>
+        </div>
+        
+        <div class="feature-card bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl border border-gray-100 reveal-text">
+          <div class="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center mb-4">
+            <span class="text-2xl">🧱</span>
+          </div>
+          <h3 class="font-semibold text-gray-900 mb-2">Green Cement</h3>
+          <p class="text-sm text-gray-600">Clean alternative for cement manufacturing processes.</p>
+        </div>
+        
+        <div class="feature-card bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl border border-gray-100 reveal-text">
+          <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+            <span class="text-2xl">⚗️</span>
+          </div>
+          <h3 class="font-semibold text-gray-900 mb-2">Green Ammonia</h3>
+          <p class="text-sm text-gray-600">Sustainable fertilizer and energy carrier production.</p>
+        </div>
+        
+        <div class="feature-card bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl border border-gray-100 reveal-text">
+          <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+            <span class="text-2xl">⛽</span>
+          </div>
+          <h3 class="font-semibold text-gray-900 mb-2">Green eFuels</h3>
+          <p class="text-sm text-gray-600">Carbon-neutral fuels for aviation and shipping.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Statistics Section -->
+  <section id="stats" class="py-24 bg-gradient-to-br from-blue-50 to-white">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16 reveal-text">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">Unmatched Performance</h2>
+        <p class="text-lg text-gray-600">Developing a patented, platinum-free catalyst</p>
+      </div>
+      
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center reveal-text">
+          <div class="counter text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500 mb-2" data-target="85">0</div>
+          <p class="text-gray-500 text-sm uppercase tracking-wide">% HHV Efficiency</p>
+        </div>
+        
+        <div class="text-center reveal-text">
+          <div class="flex items-baseline justify-center gap-1">
+            <span class="text-3xl font-bold text-gray-400">$</span>
+            <div class="counter text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500" data-target="150">0</div>
+          </div>
+          <p class="text-gray-500 text-sm uppercase tracking-wide">/kW Stack Cost</p>
+        </div>
+        
+        <div class="text-center reveal-text">
+          <div class="flex items-baseline justify-center gap-1">
+            <div class="counter text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500" data-target="40">0</div>
+            <span class="text-3xl font-bold text-gray-400">%</span>
+          </div>
+          <p class="text-gray-500 text-sm uppercase tracking-wide">Cost Decrease</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Process Section -->
+  <section id="process" class="py-24 bg-white">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="text-center mb-16 reveal-text">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">How It Works</h2>
+        <p class="text-lg text-gray-600">Our electrolysis process produces pure green hydrogen</p>
+      </div>
+      
+      <div class="space-y-8">
+        <div class="flex items-start gap-6 reveal-text">
+          <div class="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl font-bold flex-shrink-0">1</div>
+          <div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Water Input</h3>
+            <p class="text-gray-600">Pure water (H₂O) is fed into the electrolyser system, ready for splitting.</p>
+          </div>
+        </div>
+        
+        <div class="flex items-start gap-6 reveal-text">
+          <div class="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl font-bold flex-shrink-0">2</div>
+          <div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Electrolysis</h3>
+            <p class="text-gray-600">Renewable electricity splits water molecules using our platinum-free catalyst.</p>
+          </div>
+        </div>
+        
+        <div class="flex items-start gap-6 reveal-text">
+          <div class="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl font-bold flex-shrink-0">3</div>
+          <div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Hydrogen Output</h3>
+            <p class="text-gray-600">Pure green hydrogen (H₂) is collected and ready for industrial use.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Contact Section -->
+  <section id="contact" class="py-24 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <div class="reveal-text">
+        <h2 class="text-4xl font-bold mb-4">Work With Us</h2>
+        <p class="text-gray-400 mb-10 max-w-xl mx-auto">
+          Ready to accelerate the transition to clean hydrogen? Let's discuss how we can partner.
+        </p>
+        
+        <form class="max-w-md mx-auto space-y-4">
+          <input type="text" placeholder="Your Name" class="w-full px-5 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+          <input type="email" placeholder="Email Address" class="w-full px-5 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+          <input type="text" placeholder="Company" class="w-full px-5 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+          <textarea placeholder="Message" rows="4" class="w-full px-5 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+          <button type="submit" class="w-full px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-all hover:scale-[1.02]">
+            Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-400 py-8 border-t border-gray-800">
+    <div class="max-w-6xl mx-auto px-6 flex justify-between items-center">
+      <p class="text-sm">© 2024 GreenH2. All rights reserved.</p>
+      <div class="flex gap-6">
+        <a href="#" class="text-sm hover:text-white transition-colors">Privacy</a>
+        <a href="#" class="text-sm hover:text-white transition-colors">Terms</a>
+      </div>
+    </div>
+  </footer>
+  
+  <script>
+    // Register GSAP plugins
+    gsap.registerPlugin(ScrollTrigger);
+    
+    // ===== SCROLL PROGRESS NAVIGATION =====
+    // This is the main feature being demonstrated
+    
+    const navbar = document.getElementById('navbar');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const navLogoText = document.querySelector('.nav-logo-text');
+    const progressBar = document.getElementById('progressBar');
+    
+    // Scroll progress bar (top of page)
+    gsap.to(progressBar, {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.body,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.3
+      }
+    });
+    
+    // Navigation transformation on scroll
+    // When scrolling past 100px, nav becomes solid with glassmorphism
+    ScrollTrigger.create({
+      start: 100,
+      onUpdate: (self) => {
+        if (self.scroll() > 100) {
+          navbar.classList.remove('nav-transparent');
+          navbar.classList.add('nav-solid');
+          navLogoText.classList.remove('text-gray-900');
+          navLogoText.classList.add('text-gray-900');
+        } else {
+          navbar.classList.remove('nav-solid');
+          navbar.classList.add('nav-transparent');
+        }
+      }
+    });
+    
+    // ===== SECTION INDICATORS =====
+    // Dots on the right side that show which section is active
+    
+    const sections = ['hero', 'features', 'stats', 'process', 'contact'];
+    const indicatorDots = document.querySelectorAll('.indicator-dot');
+    
+    sections.forEach((section, index) => {
+      ScrollTrigger.create({
+        trigger: `#${section}`,
+        start: 'top center',
+        end: 'bottom center',
+        onEnter: () => updateIndicator(index),
+        onEnterBack: () => updateIndicator(index)
+      });
+    });
+    
+    function updateIndicator(activeIndex) {
+      indicatorDots.forEach((dot, index) => {
+        if (index === activeIndex) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+    }
+    
+    // Click on indicators to scroll to section
+    indicatorDots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        document.getElementById(sections[index]).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    
+    // ===== TEXT REVEAL ANIMATIONS =====
+    // Elements fade and slide up when scrolling into view
+    
+    gsap.utils.toArray('.reveal-text').forEach((element) => {
+      gsap.to(element, {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: element,
+          start: 'top 85%',
+          toggleActions: 'play none none reverse'
+        }
+      });
+    });
+    
+    // ===== COUNTER ANIMATION =====
+    // Numbers count up when section comes into view
+    
+    const counters = document.querySelectorAll('.counter');
+    
+    counters.forEach(counter => {
+      const target = parseInt(counter.getAttribute('data-target'));
+      
+      ScrollTrigger.create({
+        trigger: counter,
+        start: 'top 80%',
+        onEnter: () => {
+          gsap.to(counter, {
+            innerHTML: target,
+            duration: 2,
+            ease: 'power2.out',
+            snap: { innerHTML: 1 },
+            onUpdate: function() {
+              counter.innerHTML = Math.round(this.targets()[0].innerHTML);
+            }
+          });
+        },
+        once: true
+      });
+    });
+    
+    // ===== HERO TEXT REVEAL (on load) =====
+    
+    gsap.from('#hero .reveal-text > *', {
+      opacity: 0,
+      y: 40,
+      duration: 1,
+      stagger: 0.15,
+      ease: 'power2.out',
+      delay: 0.3
+    });
+    
+    // ===== FEATURE CARDS STAGGER =====
+    
+    gsap.from('.feature-card', {
+      opacity: 0,
+      y: 30,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '#features',
+        start: 'top 70%'
+      }
+    });
+  </script>
+</body>
+</html>
